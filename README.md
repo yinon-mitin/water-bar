@@ -18,7 +18,7 @@ done in a blink and for one that takes hours.
 
 ```bash
 git clone https://github.com/yinon-mitin/water-bar
-water-bar/bin/water-bar add path/to/your/plugin   # copies WaterBar.qml and water.js
+water-bar/bin/water-bar add path/to/your/plugin   # copies three files
 ```
 
 ```qml
@@ -44,7 +44,8 @@ WaterBar {
 The default height is 20 px; it is made for 12 px and up. The edge moves with the swells, so it can be a few
 percent off the exact progress: show the number next to it if it matters.
 
-A frame costs well under a millisecond. Frames stop when the bar is hidden, held or finished, and drop to 20 a
+`water.js` moves the water and a small shader draws it, so four bars at 60 frames a second take under a tenth of one
+laptop core. Without a graphics card a canvas draws the same picture. Frames stop when the bar is hidden, held or finished, and drop to 20 a
 second on a long pause.
 
 Each plugin carries its own copy, so it installs without this repository. `bin/water-bar update` brings
@@ -66,6 +67,8 @@ Then ask for the water bar in any plugin.
 
 `tests/all.sh` runs everything. The main tests play eight downloads at 30, 60 and 144 frames a second and fail if
 the water moves or changes speed too abruptly. Open `demo/index.html` to see the same eight.
+After a change to `shaders/water.frag` run `bin/build-shader` (needs `qt6-shadertools`) and `tests/parity.sh`, which
+compares the shader with the canvas.
 
 ## License
 

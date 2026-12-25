@@ -20,6 +20,9 @@ test('a long download never freezes: the edge keeps moving with the swells', () 
   const seen = []; run(W.CASES.find(c => c.id === 'long'), 60, (m, r, k) => { if (k > 40) seen.push(m.tip); });
   assert(Math.max(...seen) - Math.min(...seen) > 4);
 });
+test('a burst at the start does not leave the water dull for minutes', () => {
+  const m = W.create(); hold(m, 2, { stage: 'loading', progress: .1, speed: 7 }); hold(m, 45, { stage: 'loading', progress: .1, speed: 1 }); assert(m.wind > .8, `${m.wind}`);
+});
 test('the first bytes of a huge file are visible', () => { const m = W.create(); hold(m, 10, { stage: 'loading', progress: 0, speed: 1 }); assert(m.tip > 10); });
 test('the extra water is gone once the progress is known', () => {
   const m = W.create(); hold(m, 5, { stage: 'unknown', speed: 1 }); assert(heights(m).every(y => y > 0));
@@ -60,6 +63,10 @@ test('hours of running do not pile anything up', () => {
 test('without animation the picture is right at once', () => {
   const m = W.create(); W.settle(m, WIDTH, { stage: 'loading', progress: .5 }); assert(Math.abs(m.tip / WIDTH - .5) < .01); assert.equal(m.swells.length, 0);
   W.settle(m, WIDTH, { stage: 'done' }); assert(heights(m).every(y => y === HEIGHT));
+});
+test('the shader gets sound numbers in every download', () => {
+  const sizes = { box: 4, state: 4, front: 4, more: 4, phase: 4, extra: 4, hills0: 16, hills1: 16, swells0: 16, swells1: 16 };
+  for (const c of W.CASES) run(c, 30, m => { const u = W.uniforms(m, WIDTH, HEIGHT); for (const k in sizes) assert(u[k].length === sizes[k] && Array.from(u[k]).every(Number.isFinite), k); });
 });
 test('painting uses only calls that QML has too, with sound numbers', () => {
   for (const c of W.CASES) { const ctx = spy(); let n = 0; run(c, 30, m => { for (const h of [5, 20, 40]) W.paint(ctx, m, WIDTH, h, LOOK); n += 3; }); assert(ctx.calls / n < 900, `${c.id}: ${ctx.calls / n} calls a frame`); assert.equal(ctx.globalAlpha > 0, true); }

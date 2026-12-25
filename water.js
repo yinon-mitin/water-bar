@@ -22,7 +22,7 @@
 // directly: the front, the level and the speed are bodies of their own that
 // are pulled towards the last report, so no report can make the water jump.
 
-var VERSION = "1.0.0"
+var VERSION = "1.1.0"
 var TAU = Math.PI * 2
 var BUCKETS = 100      // the speed trace remembers one level per percent
 var RECENT = 60        // and the last six seconds while the size is unknown
@@ -85,7 +85,8 @@ function step(m, dt, w, report) {
   m.t += dt
 
   // Wind: the speed against the best this download has managed.
-  m.peak = Math.max(m.peak * Math.exp(-dt / 90), r.speed)
+  // Downloads often open with a burst, so the best is forgotten within the minute.
+  m.peak = Math.max(m.peak * Math.exp(-dt / 20), r.speed)
   m.wind = toward(m.wind, r.stage === "searching" ? 0.4 : paused || done || !m.peak ? 0 : clamp(r.speed / m.peak), dt, 0.7)
 
   // Progress as shown: a spring pulled to the last report, never faster than about a bar a second.
@@ -220,6 +221,26 @@ function level(m, f, x, deep, hill) { // height of the water at x, 0..1
   if (y < 0.06) y = 0.06
   if (y > 0.8) y = 0.8 + 0.2 * (1 - Math.exp(-(y - 0.8) / 0.2)) // a high crest leans against the top instead of being cut flat
   return Math.min(1, lerp(y, 1.05, f.full) * share)
+}
+
+// The same frame for shaders/water.frag, as plain lists of four and sixteen numbers.
+function uniforms(m, w, h) {
+  fit(m, w)
+  var f = frame(m), i, k, s = f.scale, t = m.t
+  if (!m.hills || f.turn < 1 || m.hillsAt !== Math.floor(t * 10)) { // the relief changes slowly
+    m.hillsAt = Math.floor(t * 10); m.hills = []
+    for (i = 0; i < 32; i++) m.hills.push(f.still > 0 ? relief(m, f, i / 31 * w) : 0)
+  }
+  var list = m.swells
+  if (list.length > 8) list = list.slice().sort(function (a, b) { return b.a - a.a }).slice(0, 8)
+  var swells = []
+  for (i = 0; i < 8; i++) { k = list[i]; if (k) swells.push(k.x, k.dir, k.a, k.id); else swells.push(0, 1, 0, 0) }
+  return {
+    box: [w, h, Math.min(h / 2, 6), Math.min(1, h / 20)], state: [f.turn, f.calm, f.full, f.high],
+    front: [f.tip, f.even, f.body, m.turn], more: [f.rock, f.pool, f.sigma, s],
+    phase: [t / 1.5 % 1, t / 2.2 % 1, t / 4.2 % 1, t / 6.1 % 1], extra: [m.age, m.tip, 0, 0],
+    hills0: m.hills.slice(0, 16), hills1: m.hills.slice(16), swells0: swells.slice(0, 16), swells1: swells.slice(16)
+  }
 }
 
 // Heights along the bar: { xs, near, deep }. Coarse on open water, fine at the round edge.

@@ -5,7 +5,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 t="$(mktemp -d)"; trap 'rm -rf -- "$t"' EXIT
 export XDG_CONFIG_HOME="$t/config"
 fail() { echo "FAIL: $*" >&2; exit 1; }
-cp -r bin WaterBar.qml water.js "$t/" ; w="$t/bin/water-bar"; p="$t/my plugin's dir"; mkdir "$p"
+cp -r bin WaterBar.qml water.js water.frag.qsb "$t/" ; w="$t/bin/water-bar"; p="$t/my plugin's dir"; mkdir "$p"
 
 "$w" update 2>/dev/null && fail "update with nothing added must fail"
 "$w" add "$t/none" 2>/dev/null && fail "add to a missing folder must fail"

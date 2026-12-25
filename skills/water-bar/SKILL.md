@@ -10,7 +10,7 @@ The repository is the folder two levels above this file (resolve the symlink fir
 
 ## Put it into a plugin
 
-1. `bin/water-bar add <plugin source folder>` copies `WaterBar.qml` and `water.js`. Work in the
+1. `bin/water-bar add <plugin source folder>` copies `WaterBar.qml`, `water.js` and `water.frag.qsb`. Work in the
    plugin's source clone, not in an installed copy that is itself pulled from git.
 2. Replace the old bar:
 
@@ -38,6 +38,8 @@ The repository is the folder two levels above this file (resolve the symlink fir
 Edit `water.js` in the repository, never a plugin's copy. Then:
 
 1. Write the expectation into `tests/water.test.js` first; run `tests/all.sh`.
+   The motion is in `water.js`. The drawing exists twice: `paint()` for the web and software rendering,
+   `shaders/water.frag` for the graphics card. Change both, then `bin/build-shader` and `tests/parity.sh`.
 2. Look at `demo/index.html` (quick, slow, paused, stalled and corrected downloads side by side).
 3. Raise `VERSION` in `water.js`, commit, `bin/water-bar update`, and release the plugins that changed.
 

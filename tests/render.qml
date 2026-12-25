@@ -19,8 +19,7 @@ Rectangle {
       property var next: Cases.play(Cases.CASES[index])
       x: 10; y: 10 + index * 30; width: 460; height: 20; running: false
       onFinished: sheet.finishes++
-      onPaint: { sheet.frames++ }
-      function tick(dt) { var r = next(dt); stage = r.stage; progress = r.progress; speed = r.speed; if (!_idle) advance(dt) }
+      function tick(dt) { var r = next(dt); stage = r.stage; progress = r.progress; speed = r.speed; if (!_idle) { advance(dt); sheet.frames++ } }
     }
   }
   WaterBar { id: still; x: 10; y: -40; width: 460; height: 20; animated: false; stage: "loading"; progress: 0.5 }

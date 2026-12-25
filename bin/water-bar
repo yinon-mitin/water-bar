@@ -1,13 +1,13 @@
 #!/bin/bash
 # Puts WaterBar into a plugin and keeps the copies up to date.
-#   water-bar add DIR       copy WaterBar.qml and water.js into DIR
+#   water-bar add DIR       copy WaterBar.qml, water.js and water.frag.qsb into DIR
 #   water-bar update [DIR]  bring the copies up to this version (default: every DIR added before)
 #   water-bar status        list them with their versions
 # Each plugin carries its own copy, so it installs and runs without this repository.
 set -euo pipefail
 
 here="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)"
-files=(WaterBar.qml water.js)
+files=(WaterBar.qml water.js water.frag.qsb)
 stamp=.water-bar   # in the plugin: version and checksums of what was copied
 list="${XDG_CONFIG_HOME:-$HOME/.config}/water-bar/plugins"
 
