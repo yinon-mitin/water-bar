@@ -26,7 +26,7 @@ Each plugin carries its own copy, so it installs without this repository.
 
 ## Web page
 
-`water.js` has no dependencies. See [demo/index.html](../demo/index.html): `create()`, then `step()` and
+`water.js` has no dependencies. See [index.html](../index.html): `create()`, then `step()` and
 `paint()` every frame.
 
 ## Cost
@@ -42,7 +42,7 @@ picture. Frames stop when the bar is hidden, held or finished, and drop to 20 a 
 | `water.js` | the motion, and the drawing for the web and software rendering |
 | `shaders/water.frag` | the drawing for the graphics card |
 | `WaterBar.qml` | the component |
-| `demo/`, `tests/cases.js` | the demo page and its eight downloads, which the tests play too |
+| `index.html`, `tests/cases.js` | the demo page and its eight downloads, which the tests play too |
 | `media/src/` | makes the README pictures: `media/src/render.sh` |
 
 - `tests/all.sh` runs every check. The main tests play eight downloads at 30, 60 and 144 frames a second and fail if

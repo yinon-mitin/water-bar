@@ -1,69 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WaterBar: a progress bar filled with living water</title>
-<meta name="description" content="A progress bar filled with living water, playing eight different downloads.">
-<meta property="og:image" content="https://yinon-mitin.github.io/water-bar/media/banner.en.png">
-<style>
-  :root { --bg:#fffcf0; --card:#f2f0e5; --line:#b7b5ac; --ink:#100f0f; --dim:#6f6e69; --accent:#205ea6; color-scheme:light }
-  [data-look=dark] { --bg:#100f0f; --card:#1c1b1a; --line:#403e3c; --ink:#cecdc3; --dim:#878580; --accent:#4385be; color-scheme:dark }
-  * { box-sizing:border-box }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "JetBrainsMono Nerd Font","JetBrains Mono",ui-monospace,monospace }
-  main { max-width:1040px; margin:0 auto; padding:28px 20px 60px }
-  h1 { font-size:22px; margin:0 0 4px } header p { color:var(--dim); margin:0 0 14px; max-width:70ch }
-  .controls { display:flex; flex-wrap:wrap; gap:8px 22px; padding:10px 0; position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); margin-bottom:20px }
-  label { display:flex; gap:8px; align-items:center } input { accent-color:var(--accent) }
-  nav { float:right; display:flex; gap:14px } nav a, nav button { color:var(--accent); font:inherit; background:none; border:0; padding:0; cursor:pointer; text-decoration:underline }
-  #cases { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:24px 28px }
-  h2 { font-size:14px; margin:0; display:flex; align-items:baseline } h2 button { margin-left:auto; font:inherit; font-weight:400; font-size:12px; color:var(--accent); background:none; border:1px solid var(--line); border-radius:5px; padding:1px 8px; cursor:pointer }
-  section p { margin:2px 0 7px; color:var(--dim); font-size:12px }
-  .row { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:11px 10px } .info { font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; margin-bottom:7px }
-  canvas { display:block; width:100%; height:var(--h,20px) }
-</style>
-</head>
-<body>
-<main>
-  <header><nav><a href="https://github.com/yinon-mitin/water-bar">GitHub</a><button type="button" id="lang"></button></nav><h1>WaterBar</h1><p data-t="lead"></p></header>
-  <div class="controls">
-    <label><input type="checkbox" id="dark"><span data-t="dark"></span></label>
-    <label><span data-t="height"></span><input type="range" id="height" min="8" max="40" step="2" value="20"><output id="px">20 px</output></label>
-    <label><input type="checkbox" id="slow"><span data-t="slow"></span></label>
-  </div>
-  <div id="cases"></div>
-</main>
-<script src="../water.js"></script>
-<script src="../tests/cases.js"></script>
-<script>
-const TEXT = {
-  en: { lead: 'One animation, eight made-up downloads. Reports come in jumps, as they do from a real downloader: four a second at best.', dark: 'Dark', height: 'Height', slow: 'A third of the speed', again: 'Again', other: 'Русский', speed: 'MB/s', unknown: 'size unknown', paused: 'Paused', done: 'Done', searching: 'Searching…' },
-  ru: { lead: 'Одна анимация, восемь выдуманных загрузок. Данные приходят рывками, как у настоящего загрузчика: не чаще четырёх раз в секунду.', dark: 'Тёмная тема', height: 'Высота', slow: 'Замедлить в 3 раза', again: 'Заново', other: 'English', speed: 'МБ/с', unknown: 'размер неизвестен', paused: 'Пауза', done: 'Готово', searching: 'Поиск…',
-    cases: { tiny: ['Крошечный файл', '300 КБ за 0,2 секунды: процентов нет вовсе.'], quick: ['Быстрый файл', '12 МБ за секунду, всего несколько отчётов.'], small: ['Небольшое видео', '60 МБ примерно за 5 секунд.'], medium: ['Обычное видео', '400 МБ за полминуты, с паузой посередине.'], long: ['Длинная загрузка', '40 ГБ, больше часа, начиная с 37%.'], start: ['Начало длинной', 'Те же 40 ГБ с нуля.'], network: ['Плохая сеть', 'Отчёт раз в 1,5 с, скорость скачет, с 12-й по 18-ю секунду связи нет.'], growing: ['Размер уточняется', 'Размер занизили, он дважды вырос, и процент откатился.'] } } };
-let L = (navigator.language || 'en').startsWith('ru') ? 'ru' : 'en';
-const $ = id => document.getElementById(id), css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
-const rgb = hex => { const n = parseInt(hex.slice(1), 16); return { r: (n >> 16) / 255, g: (n >> 8 & 255) / 255, b: (n & 255) / 255 }; };
-let look; const theme = () => { document.documentElement.dataset.look = $('dark').checked ? 'dark' : 'light'; look = { color: rgb(css('--accent')), track: { ...rgb(css('--dim')), a: .22 }, foam: { r: 1, g: 1, b: 1 } }; };
-$('dark').checked = matchMedia('(prefers-color-scheme: dark)').matches; $('dark').onchange = theme; theme();
-$('height').oninput = () => { $('px').textContent = $('height').value + ' px'; document.documentElement.style.setProperty('--h', $('height').value + 'px'); };
-const bars = CASES.map(c => { const el = document.createElement('section');
-  el.innerHTML = `<h2><span></span><button type="button"></button></h2><p></p><div class="row"><div class="info"></div><canvas></canvas></div>`; $('cases').append(el);
-  const bar = { c, el, info: el.querySelector('.info'), canvas: el.querySelector('canvas') };
-  bar.start = () => { bar.water = create(); bar.next = play(c); }; el.querySelector('button').onclick = bar.start; bar.start(); return bar; });
-const say = r => { const t = TEXT[L]; return r.stage === 'loading' ? `${r.speed.toFixed(1)} ${t.speed} · ${Math.round(r.progress * 100)}%` : r.stage === 'unknown' ? `${r.speed.toFixed(1)} ${t.speed} · ${t.unknown}` : r.stage === 'paused' ? `${t.paused} · ${Math.round(r.progress * 100)}%` : t[r.stage]; };
-const speak = () => { const t = TEXT[L]; document.documentElement.lang = L; $('lang').textContent = t.other; for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
-  for (const { c, el } of bars) { const [name, note] = t.cases ? t.cases[c.id] : [c.name, c.note]; el.querySelector('h2 span').textContent = name; el.querySelector('p').textContent = note; el.querySelector('button').textContent = t.again; } };
-$('lang').onclick = () => { L = L === 'ru' ? 'en' : 'ru'; speak(); }; speak();
-let before = performance.now();
-requestAnimationFrame(function frame(now) {
-  const dt = Math.min(.05, Math.max(0, now - before) / 1000) / ($('slow').checked ? 3 : 1), d = devicePixelRatio || 1; before = now;
-  for (const bar of bars) { const r = bar.next(dt), w = bar.canvas.clientWidth, h = bar.canvas.clientHeight;
-    if (r.over) { bar.start(); continue; }
-    if (bar.canvas.width !== Math.round(w * d) || bar.canvas.height !== Math.round(h * d)) { bar.canvas.width = Math.round(w * d); bar.canvas.height = Math.round(h * d); }
-    step(bar.water, dt, w, r); const c = bar.canvas.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); paint(c, bar.water, w, h, look);
-    const text = say(r); if (bar.info.textContent !== text) bar.info.textContent = text; }
-  requestAnimationFrame(frame);
-});
-</script>
-</body>
+<meta http-equiv="refresh" content="0; url=../">
+<link rel="canonical" href="https://yinon-mitin.github.io/water-bar/">
+<title>WaterBar</title>
+<a href="../">WaterBar</a>
 </html>

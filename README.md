@@ -1,6 +1,6 @@
-<p align="center"><a href="https://yinon-mitin.github.io/water-bar/demo/"><img src="media/banner.en.png" alt="WaterBar: a progress bar filled with living water"></a></p>
+<p align="center"><a href="https://yinon-mitin.github.io/water-bar/"><img src="media/banner.en.png" alt="WaterBar: a progress bar filled with living water"></a></p>
 
-<p align="center"><a href="https://yinon-mitin.github.io/water-bar/demo/"><b>Live demo</b></a> · <a href="README.ru.md">Русский</a> · <a href="docs/development.md">For developers</a></p>
+<p align="center"><a href="https://yinon-mitin.github.io/water-bar/"><b>Live demo</b></a> · <a href="README.ru.md">Русский</a> · <a href="docs/development.md">For developers</a></p>
 
 <p align="center"><img src="media/demo.en.webp" width="840" alt="a progress bar filled with living water"></p>
 
