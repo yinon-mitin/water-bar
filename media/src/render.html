@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script src="../../water.js"></script><script>
+// Draws the README pictures as data URLs, one <i> each. Run by media/src/render.sh.
+const q = new URLSearchParams(location.search), ru = q.get('lang') === 'ru', FONT = '"JetBrainsMono Nerd Font","JetBrains Mono",monospace';
+const LOOK = { color: { r: .125, g: .369, b: .651 }, track: { r: .43, g: .43, b: .41, a: .22 }, foam: { r: 1, g: 1, b: 1 } };
+const canvas = (w, h, k) => { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.scale(k, k); return x; };
+const out = (x, type, quality) => { const i = document.createElement('i'); i.textContent = x.canvas.toDataURL(type, quality); document.body.append(i); };
+document.fonts.load('700 20px ' + FONT).then(() => {
+  if (q.get('what') === 'banner') {
+    const W = 1280, H = 400, k = 2.5, x = canvas(W, H, 2), m = create();
+    for (let i = 0; i < 640; i++) step(m, 1 / 60, W / k, { stage: 'loading', progress: Math.min(.74, i / 700), speed: 5 + Math.sin(i / 60) });
+    x.fillStyle = '#fffcf0'; x.fillRect(0, 0, W, H);
+    x.save(); x.translate(0, H - 230); x.scale(k, k); x.beginPath(); x.rect(0, 0, W / k, 92); x.clip(); paint(x, m, W / k, 100, { ...LOOK, track: { r: 0, g: 0, b: 0, a: 0 } }); x.restore();
+    x.fillStyle = '#100f0f'; x.font = '700 76px ' + FONT; x.fillText('WaterBar', 72, 118);
+    x.fillStyle = '#6f6e69'; x.font = '400 25px ' + FONT; x.fillText(ru ? 'Прогресс-бар, в котором живёт вода' : 'A progress bar filled with living water', 75, 162);
+    return out(x, 'image/png');
+  }
+  const W = 840, H = 150, FPS = 25, x = canvas(W, H, 1.5), m = create(); let bytes = 0;
+  const words = ru ? { searching: 'Ищем видео', unknown: 'Размер ещё неизвестен', loading: 'Загрузка', paused: 'Пауза', done: 'Готово', speed: ' МБ/с' } : { searching: 'Looking the video up', unknown: 'Size not known yet', loading: 'Downloading', paused: 'Paused', done: 'Done', speed: ' MB/s' };
+  for (let i = 0; i < 24 * FPS; i++) {
+    const t = i / FPS, stage = t < 1.6 ? 'searching' : t < 4 ? 'unknown' : bytes >= 1 ? 'done' : t > 8.4 && t < 11.6 ? 'paused' : 'loading';
+    const v = 12 + 4 * Math.sin(t * 1.3); if (stage === 'loading' || stage === 'unknown') bytes = Math.min(1, bytes + v / 12 / FPS * (t < 4 ? .02 : .085));
+    for (let j = 0; j < 2; j++) step(m, .5 / FPS, W - 80, { stage, progress: bytes, speed: v });
+    x.fillStyle = '#fffcf0'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#100f0f'; x.font = '700 19px ' + FONT; x.fillText(words[stage], 40, 48);
+    x.fillStyle = '#205ea6'; x.font = '400 16px ' + FONT; x.textAlign = 'right';
+    x.fillText(stage === 'loading' ? v.toFixed(1) + words.speed + ' · ' + Math.round(bytes * 100) + '%' : stage === 'unknown' ? v.toFixed(1) + words.speed : stage === 'paused' ? Math.round(bytes * 100) + '%' : '', W - 40, 48); x.textAlign = 'left';
+    x.save(); x.translate(40, 72); paint(x, m, W - 80, 38, LOOK); x.restore(); out(x, 'image/png');
+    if (stage === 'done' && m.age > 2.4) break;
+  }
+});
+</script>

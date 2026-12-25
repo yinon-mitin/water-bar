@@ -6,7 +6,7 @@ description: Put the WaterBar animation (living water in a progress bar - swells
 # WaterBar
 
 The repository is the folder two levels above this file (resolve the symlink first:
-`readlink -f` on this SKILL.md). `README.md` there has the full property list.
+`readlink -f` on this SKILL.md). `docs/development.md` there has the full property list.
 
 ## Put it into a plugin
 
